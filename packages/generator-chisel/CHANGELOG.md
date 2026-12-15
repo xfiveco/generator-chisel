@@ -2,6 +2,11 @@
 
 <!-- INSERT-NEW-ENTRIES-HERE -->
 
+## <small>2.8.1 (2026-12-15)</small>
+
+- Bump starter theme version to 2.8.0 ([de91ca5](https://github.com/xfiveco/generator-chisel/commit/de91ca5))
+- Fix stale Twig cache after deploys, crash on unwritable cache folder and load more on cached pages ([c0475d4](https://github.com/xfiveco/generator-chisel/commit/c0475d4))
+
 ## 2.8.0 (2026-11-26)
 
 - starter theme performance improvements ([8494a59](https://github.com/xfiveco/generator-chisel/commit/8494a59))
