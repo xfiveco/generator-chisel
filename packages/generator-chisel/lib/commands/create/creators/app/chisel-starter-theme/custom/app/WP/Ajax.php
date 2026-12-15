@@ -37,6 +37,7 @@ class Ajax {
 		// $routes['custom_route'] = array(
 		// 	'methods'  => 'POST', // default is POST
 		// 	'handler'  => 'Chisel\WP\Custom\Ajax\CustomRouteHandler', // custom handler class, leave empty for default handler: CustomRouteEndpoint
+		// 	'public'   => true, // default is false; works without a nonce, so also on pages from a full-page cache; only for routes that don't change anything
 		// );
 		// phpcs:enable
 

@@ -3,6 +3,7 @@
 namespace Chisel\Timber;
 
 use Timber\Loader;
+use Twig\Environment;
 
 use Chisel\Traits\HooksSingleton;
 use Chisel\Helpers\ThemeHelpers;
@@ -64,7 +65,11 @@ final class Cache {
 	/**
 	 * Register action hooks.
 	 */
-	public function action_hooks(): void {}
+	public function action_hooks(): void {
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_hook( 'before_invoke:timber clear-cache', array( $this, 'use_plain_twig_cache' ) );
+		}
+	}
 
 	/**
 	 * Register filter hooks.
@@ -72,6 +77,7 @@ final class Cache {
 	public function filter_hooks(): void {
 		add_filter( 'timber/cache/mode', array( $this, 'cache_mode' ) );
 		add_filter( 'timber/twig/environment/options', array( $this, 'environment_cache' ) );
+		add_filter( 'timber/twig', array( $this, 'use_content_based_twig_cache' ) );
 	}
 
 	/**
@@ -99,9 +105,8 @@ final class Cache {
 	 * Set Timber environment cache. Uses twig cache. Caches the compiled twig file, but not the data.
 	 *
 	 * The compiled templates go to `chisel_environment_cache_dir` (default wp-content/cache/twig), outside
-	 * vendor/ so a deploy doesn't wipe it and the host can write to it. Twig checks each template file for
-	 * changes on every environment, so an edited or deployed template shows on the next request without
-	 * clearing the cache. When the folder can't be written, the cache stays off.
+	 * vendor/ so a deploy doesn't wipe it and the host can write to it. When the folder can't be written, the
+	 * cache stays off. See TwigCache for how an edited or deployed template gets a new compiled file.
 	 *
 	 * @param array $options
 	 *
@@ -113,6 +118,32 @@ final class Cache {
 		$options['debug']       = ThemeHelpers::is_dev_env();
 
 		return $options;
+	}
+
+	/**
+	 * Replace Twig's own cache, which compares file dates, with one based on the template content.
+	 *
+	 * @param Environment $twig The Twig environment.
+	 *
+	 * @return Environment
+	 */
+	public function use_content_based_twig_cache( Environment $twig ): Environment {
+		$folder = $twig->getCache();
+
+		if ( is_string( $folder ) && $folder ) {
+			$twig->setCache( new TwigCache( $folder, $twig ) );
+		}
+
+		return $twig;
+	}
+
+	/**
+	 * Keep Twig's own cache. Timber can clear the compiled templates only when the cache is given as a folder.
+	 *
+	 * @return void
+	 */
+	public function use_plain_twig_cache(): void {
+		remove_filter( 'timber/twig', array( $this, 'use_content_based_twig_cache' ) );
 	}
 
 	/**

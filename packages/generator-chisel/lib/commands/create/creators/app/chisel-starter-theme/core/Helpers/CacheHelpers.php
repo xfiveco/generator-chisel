@@ -41,7 +41,12 @@ final class CacheHelpers {
 	 * @return void
 	 */
 	public static function clear_environment_cache(): void {
+		$cache = Cache::get_instance();
+		$cache->use_plain_twig_cache();
+
 		$loader = new Loader();
 		$loader->clear_cache_twig();
+
+		add_filter( 'timber/twig', array( $cache, 'use_content_based_twig_cache' ) );
 	}
 }

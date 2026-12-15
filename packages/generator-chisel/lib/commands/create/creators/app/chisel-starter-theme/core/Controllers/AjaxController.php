@@ -41,7 +41,7 @@ final class AjaxController extends \WP_REST_Controller {
 	 */
 	public function set_properties(): void {
 		$this->routes = array(
-			'load-more' => array(),
+			'load-more' => array( 'public' => true ),
 		);
 	}
 
@@ -80,6 +80,7 @@ final class AjaxController extends \WP_REST_Controller {
 						'permission_callback' => array( $this, 'permissions_check' ),
 						'args'                => $this->get_endpoint_args_for_item_schema( true ),
 						'handler'             => $handler,
+						'public'              => ! empty( $route_params['public'] ),
 					)
 				);
 			}
@@ -121,13 +122,15 @@ final class AjaxController extends \WP_REST_Controller {
 	/**
 	 * Check ajax request permissions.
 	 *
+	 * Public routes work without a nonce: a page served from a full-page cache can carry an expired one.
+	 *
 	 * @param \WP_REST_Request $request WP_REST_Request.
 	 *
 	 * @return boolean|\WP_REST_Response|\WP_Error
 	 */
 	public function permissions_check( \WP_REST_Request $request ): bool|\WP_REST_Response|\WP_Error {
 		$verify_nonce = wp_verify_nonce( $request->get_header( 'x_wp_nonce' ), 'wp_rest' );
-		$allowed      = (bool) $verify_nonce;
+		$allowed      = $verify_nonce || ! empty( $request->get_attributes()['public'] );
 
 		$endpoint_class = $this->get_endpoint_class( $request );
 
